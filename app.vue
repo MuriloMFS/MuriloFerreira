@@ -1,187 +1,220 @@
 <template>
-  <div class="bg-[#111827] text-white min-h-screen flex flex-col">
-    <header class="sticky top-0 z-50 bg-inherit">
-      <button class="icon-menu md:hidden" @click="drawer = !drawer">
-        <img class="colorSvg" src="@/assets/icons-menu.svg" />
-      </button>
-      <nav class="hidden md:flex justify-around mt-2 h-12">
-        <button
-          v-for="item in menuItems"
-          :key="item.id"
-          @click="setActive(item)"
-          :class="{ 'text-purple-500': activeItem === item }"
-          class="relative text-lg uppercase tracking-wide focus:outline-none"
+  <div class="relative min-h-screen bg-[#09090b] text-zinc-100">
+    <!-- Subtle top radial glow & technical grid -->
+    <div
+      class="pointer-events-none fixed inset-0 bg-tech-grid opacity-60"
+      aria-hidden="true"
+    />
+    <div
+      class="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_65%_50%_at_50%_-15%,rgba(16,185,129,0.12),transparent)]"
+      aria-hidden="true"
+    />
+
+    <!-- Minimal Sticky Header -->
+    <header
+      class="sticky top-0 z-40 border-b border-zinc-900/90 bg-[#09090b]/80 backdrop-blur-md"
+    >
+      <div
+        class="mx-auto flex h-16 max-w-5xl items-center justify-between px-6"
+      >
+        <a
+          href="#sobre"
+          class="flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-zinc-100 transition-colors hover:text-emerald-400"
         >
-          {{ t(item.label) }}
-          <div
-            v-if="activeItem === item"
-            class="absolute left-0 right-0 bottom-0 h-1 bg-purple-500"
-          ></div>
-        </button>
+          <span class="h-2 w-2 rounded-full bg-emerald-400" />
+          <span>{{ PROFILE.handle }}</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden items-center gap-1 md:flex" aria-label="Principal">
+          <a
+            v-for="item in navItems"
+            :key="item.id"
+            :href="`#${item.id}`"
+            class="rounded-lg px-3 py-1.5 text-sm transition-colors"
+            :class="
+              activeSection === item.id
+                ? 'bg-zinc-900 font-medium text-emerald-400'
+                : 'text-zinc-400 hover:text-zinc-100'
+            "
+          >
+            {{ pick(item.label) }}
+          </a>
+        </nav>
+
+        <!-- Actions: Locale + CV + Mobile Toggle -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900/70 p-0.5 font-mono text-[11px]"
+            aria-label="Alternar idioma"
+            @click="toggleLocale"
+          >
+            <span
+              class="rounded-md px-2 py-1 transition-colors"
+              :class="
+                locale === 'pt-br'
+                  ? 'bg-zinc-800 font-semibold text-emerald-400'
+                  : 'text-zinc-500'
+              "
+            >
+              PT
+            </span>
+            <span
+              class="rounded-md px-2 py-1 transition-colors"
+              :class="
+                locale === 'en-us'
+                  ? 'bg-zinc-800 font-semibold text-emerald-400'
+                  : 'text-zinc-500'
+              "
+            >
+              EN
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="hidden rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 font-mono text-xs text-zinc-200 transition-colors hover:border-emerald-500/40 hover:text-emerald-300 sm:inline-flex"
+            @click="cvOpen = true"
+          >
+            {{ pick(UI_COPY.nav.cv) }}
+          </button>
+
+          <button
+            type="button"
+            aria-label="Abrir menu"
+            class="inline-flex rounded-lg border border-zinc-800 bg-zinc-900/70 p-2 text-zinc-300 md:hidden"
+            @click="mobileMenuOpen = !mobileMenuOpen"
+          >
+            <svg
+              v-if="!mobileMenuOpen"
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <line x1="4" x2="20" y1="6" y2="6" />
+              <line x1="4" x2="20" y1="12" y2="12" />
+              <line x1="4" x2="20" y1="18" y2="18" />
+            </svg>
+            <svg
+              v-else
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <nav
+        v-if="mobileMenuOpen"
+        class="border-t border-zinc-900 bg-[#09090b] px-6 py-4 md:hidden"
+        aria-label="Menu mobile"
+      >
+        <div class="flex flex-col space-y-1">
+          <a
+            v-for="item in navItems"
+            :key="item.id"
+            :href="`#${item.id}`"
+            class="rounded-lg px-3 py-2 text-sm"
+            :class="
+              activeSection === item.id
+                ? 'bg-zinc-900 font-medium text-emerald-400'
+                : 'text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-100'
+            "
+            @click="mobileMenuOpen = false"
+          >
+            {{ pick(item.label) }}
+          </a>
+          <button
+            type="button"
+            class="mt-2 rounded-lg border border-zinc-800 px-3 py-2 text-left font-mono text-xs text-zinc-200"
+            @click="
+              mobileMenuOpen = false;
+              cvOpen = true;
+            "
+          >
+            {{ pick(UI_COPY.nav.cv) }}
+          </button>
+        </div>
       </nav>
     </header>
-    <div
-      class="hidden md:flex flex justify-center items-center flex-row-reverse fixed bottom-0 right-0 m-3"
-    >
-      <Clock />
-      <LanguageSwitcher />
-    </div>
-    <div
-      class="fixed inset-0 bg-black bg-opacity-50 z-40"
-      v-if="drawer"
-      @click="drawer = false"
-    ></div>
-    <aside
-      class="fixed inset-y-0 left-0 w-64 h-full bg-[#111827] z-50 transform transition-transform duration-300"
-      :class="{ '-translate-x-full': !drawer, 'translate-x-0': drawer }"
-    >
-      <nav class="flex flex-col space-y-4 p-4">
-        <button
-          v-for="item in menuItems"
-          :key="item.id"
-          @click="navigate(item.section)"
-          class="text-left"
-        >
-          {{ t(item.label) }}
-        </button>
-        <LanguageSwitcher />
-      </nav>
-    </aside>
 
-    <main class="mt-5 space-y-40">
-      <section
-        id="sobre-mim"
-        class="flex items-center justify-center bg-fixed bg-cover"
-      >
-        <aboutme />
-      </section>
-      <section
-        id="project"
-        class="flex items-center justify-center bg-fixed bg-cover"
-      >
-        <projects />
-      </section>
-      <section
-        id="expertise"
-        class="flex items-center justify-center bg-fixed bg-cover"
-      >
-        <expertise />
-      </section>
-      <section
-        id="expirience"
-        class="flex items-center justify-center bg-fixed bg-cover"
-      >
-        <experience />
-      </section>
-      <section
-        id="contact"
-        class="flex items-center justify-center bg-fixed bg-cover"
-      >
-        <contact />
-      </section>
-      <Footer></Footer>
+    <!-- Main Sections -->
+    <main class="relative z-10">
+      <HeroSection @open-cv="cvOpen = true" />
+      <ProjectsSection />
+      <SkillsSection />
+      <ExperienceSection />
     </main>
+
+    <SiteFooter class="relative z-10" />
+
+    <ResumeModal :open="cvOpen" @close="cvOpen = false" />
   </div>
 </template>
 
-<script>
-import { ref, watch, onMounted, onBeforeUnmount } from "vue";
-import aboutme from "../components/aboutme.vue";
-import Contact from "../components/contact.vue";
-import experience from "../components/experience.vue";
-import Expertise from "../components/expertise.vue";
-import Footer from "../components/footer.vue";
-import Projects from "../components/Projects.vue";
-import Clock from "../components/Clock.vue";
-import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
-import { translate, state } from "@/Translation/lang";
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { PROFILE, UI_COPY } from "~/data/portfolio";
 
-export default {
-  components: {
-    aboutme,
-    Expertise,
-    Contact,
-    Projects,
-    experience,
-    Footer,
-    Clock,
-    LanguageSwitcher,
-  },
-  name: "DefaultLayout",
-  data() {
-    return {
-      drawer: false,
-      menuItems: [
-        { id: 1, label: "about_me", section: "sobre-mim" },
-        { id: 2, label: "projects", section: "project" },
-        { id: 3, label: "expertise", section: "expertise" },
-        { id: 4, label: "experience", section: "expirience" },
-        { id: 5, label: "contact", section: "contact" },
-      ],
-      activeItem: null,
-    };
-  },
-  methods: {
-    setActive(item) {
-      this.activeItem = item;
-      this.scrollToSection(item.section);
-    },
-    scrollToSection(sectionId) {
-      const section = document.getElementById(sectionId);
-      if (section) {
-        section.scrollIntoView({ behavior: "smooth" });
+const { locale, setLocale, toggleLocale, pick } = useLocale();
+
+const navItems = [
+  { id: "sobre", label: UI_COPY.nav.about },
+  { id: "projetos", label: UI_COPY.nav.projects },
+  { id: "stack", label: UI_COPY.nav.skills },
+  { id: "experiencia", label: UI_COPY.nav.experience },
+];
+
+const activeSection = ref("sobre");
+const mobileMenuOpen = ref(false);
+const cvOpen = ref(false);
+
+let observer: IntersectionObserver | null = null;
+
+onMounted(() => {
+  try {
+    const saved = window.localStorage.getItem("portfolio-locale");
+    if (saved === "pt-br" || saved === "en-us") {
+      setLocale(saved);
+    }
+  } catch {
+    // ignore storage restrictions
+  }
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible[0]?.target?.id) {
+        activeSection.value = visible[0].target.id;
       }
     },
-    navigate(sectionId, tabValue) {
-      this.drawer = false;
-      this.setActive(this.menuItems.find((item) => item.section === sectionId));
-    },
-    updateXs() {
-      this.isXs = window.innerWidth <= 930;
-    },
-    t(key, ...args) {
-      return translate(key, ...args);
-    },
-  },
-  watch: {
-    "state.selectedLang"() {
-      this.menuItems = [
-        { id: 1, label: this.t("about_me"), section: "sobre-mim" },
-        { id: 2, label: this.t("projects"), section: "project" },
-        { id: 3, label: this.t("expertise"), section: "expertise" },
-        { id: 4, label: this.t("experience"), section: "expirience" },
-        { id: 5, label: this.t("contact"), section: "contact" },
-      ];
-    },
-  },
-  mounted() {
-    this.activeItem = this.menuItems[0];
-    window.addEventListener("resize", this.updateXs);
-    this.updateXs();
-  },
-  beforeDestroy() {
-    window.removeEventListener("resize", this.updateXs);
-  },
-};
-</script>
+    {
+      rootMargin: "-25% 0px -55% 0px",
+      threshold: [0.1, 0.3, 0.6],
+    }
+  );
 
-<style scoped>
-.icon-menu {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background-color: rgb(65, 168, 33);
-  margin: 0.5em;
-  padding: 10px;
-}
-.colorSvg{
-  fill: white;
-  width: 22px;
-  height: 22px;
-  color: white;
-}
-section {
-  background-attachment: fixed;
-  background-size: cover;
-}
-</style>
+  for (const item of navItems) {
+    const el = document.getElementById(item.id);
+    if (el) observer.observe(el);
+  }
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+});
+</script>

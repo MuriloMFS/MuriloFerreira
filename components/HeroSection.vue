@@ -2,20 +2,6 @@
   <section id="sobre" class="relative pt-16 pb-20 sm:pt-24 sm:pb-24">
     <div class="mx-auto max-w-5xl px-6">
       <div class="max-w-3xl">
-        <div
-          class="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 font-mono text-xs text-emerald-400"
-        >
-          <span class="relative flex h-2 w-2">
-            <span
-              class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"
-            />
-            <span
-              class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"
-            />
-          </span>
-          {{ pick(UI_COPY.hero.status) }}
-        </div>
-
         <h1
           class="text-4xl font-bold tracking-tight text-zinc-50 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]"
         >

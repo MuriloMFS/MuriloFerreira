@@ -69,10 +69,6 @@ export const UI_COPY = {
     cv: { "pt-br": "Currículo", "en-us": "Resume" },
   },
   hero: {
-    status: {
-      "pt-br": "Full Stack Engineer na MAD · AppSec & Pentest",
-      "en-us": "Full-Stack Engineer at MAD · AppSec & Pentest",
-    },
     role: {
       "pt-br": "Engenheiro de Software Full Stack Sênior & Pentester",
       "en-us": "Senior Full-Stack Software Engineer & Pentester",
@@ -564,7 +560,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     id: "mad",
     period: { "pt-br": "set. 2025 — atual", "en-us": "Sep 2025 — Present" },
     role: {
-      "pt-br": "Full Stack Software Engineer",
+      "pt-br": "Engenheiro de Software Full Stack",
       "en-us": "Full-Stack Software Engineer",
     },
     company: "MAD - Mobile App Defense",
